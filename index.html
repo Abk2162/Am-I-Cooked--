@@ -40,7 +40,12 @@
                     <option value="cse">Computer Science Engineering (CSE)</option>
                     <option value="it">Information Technology (IT)</option>
                     <option value="ece">Electronics and Communication Engineering (ECE)</option>
+                    <option value="aids">Artificial Intelligence & Data Science (AIDS)</option>
+                    <option value="aiml">Artificial Intelligence & Machine Learning (AIML)</option>
+                    <option value="ce">Civil Engineering (CE)</option>
+                    <option value="ecm">Electronics and Computer Engineering (ECM)</option>
                     <option value="cse(aiml)">CSE - Artificial Intelligence & Machine Learning</option>
+                    <option value="cse(aids)">CSE - Artificial Intelligence & Data Science</option>
                 </select>
             </div>
 
@@ -48,6 +53,7 @@
                 <label for="year">The Era *</label>
                 <select id="year" required>
                     <option value="">When did the trauma start?</option>
+                    <option value="2022">2022-2026</option>
                     <option value="2023">2023-2027</option>
                     <option value="2024">2024-2028</option>
                 </select>
@@ -164,24 +170,22 @@
         function filterYearOptions() {
             const branch = document.getElementById('branch').value;
             const yearSelect = document.getElementById('year');
+            const year2022Option = yearSelect.querySelector('option[value="2022"]');
             const year2023Option = yearSelect.querySelector('option[value="2023"]');
             const year2024Option = yearSelect.querySelector('option[value="2024"]');
 
             // Reset year selection
             yearSelect.value = '';
 
-            if (branch === 'it' || branch === 'cse(aiml)') {
-                // Only 2024-2028 available for IT and CSE(AIML)
-                if (year2023Option) {
-                    year2023Option.disabled = true;
-                    year2023Option.style.display = 'none';
+            // Branches with all years (2022, 2023, 2024)
+            const allYearsBranches = ['aiml', 'aids', 'cse(aiml)', 'cse(aids)', 'it', 'ecm', 'ce', 'cse', 'ece'];
+
+            if (allYearsBranches.includes(branch)) {
+                // All years available
+                if (year2022Option) {
+                    year2022Option.disabled = false;
+                    year2022Option.style.display = 'block';
                 }
-                if (year2024Option) {
-                    year2024Option.disabled = false;
-                    year2024Option.style.display = 'block';
-                }
-            } else if (branch === 'cse' || branch === 'ece') {
-                // Both years available for CSE and ECE
                 if (year2023Option) {
                     year2023Option.disabled = false;
                     year2023Option.style.display = 'block';
@@ -192,6 +196,10 @@
                 }
             } else {
                 // No branch selected, show all options
+                if (year2022Option) {
+                    year2022Option.disabled = false;
+                    year2022Option.style.display = 'block';
+                }
                 if (year2023Option) {
                     year2023Option.disabled = false;
                     year2023Option.style.display = 'block';
@@ -217,10 +225,14 @@
 
                 if (branch && year) {
                     // Enable semester dropdown and load data
-                    const fileName = `data/${branch}_${year}.json`;
+                    // Map 2022 to 2023 data (both use R22 regulation with same syllabus)
+                    const dataYear = year === '2022' ? '2023' : year;
+                    const fileName = `data/${branch}_${dataYear}.json`;
                     
                     try {
-                        const response = await fetch(fileName);
+                        // URL encode to handle special characters in branch names (e.g., parentheses)
+                        const encodedFileName = fileName.replace(/\(/g, '%28').replace(/\)/g, '%29');
+                        const response = await fetch(encodedFileName);
                         if (!response.ok) {
                             throw new Error(`HTTP ${response.status}: ${fileName}`);
                         }
